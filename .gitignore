@@ -399,3 +399,7 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# User templates belong to the user: never committed or shipped (only the README is kept)
+user_templates/*
+!user_templates/README.md
