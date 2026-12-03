@@ -4,8 +4,7 @@ using RealismCommonLib.Schema;
 
 namespace RealismCommonLib.Server.ItemStats;
 
-// Implementations of the named rules in ItemSchemas.Rules. Each one is approved in the stat handling register
-// (Realism/docs/Item-Stats-Architecture.md §5); don't add or change rules without that.
+// Implementations of the named rules in ItemSchemas.Rules.
 public static class SchemaRules
 {
     // Derived rules: legacy value (may be null when the entry lacks the key) -> client value.

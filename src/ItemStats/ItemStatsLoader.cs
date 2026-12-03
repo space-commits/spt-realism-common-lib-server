@@ -6,8 +6,8 @@ using SPTarkov.Server.Core.Models.Spt.Tables;
 
 namespace RealismCommonLib.Server.ItemStats;
 
-// Loads the Realism item templates and applies them to the item database. Slot from docs/Module-Load-Order.md:
-// after PostLoad so other mods' items exist, before module server code (PostLoad + 200 and up).
+// Loads the Realism item templates and applies them to the item database.
+// Runs after PostLoad so other mods' items exist, before module server code (PostLoad + 200 and up).
 [Injectable(TypePriority = OnLoadOrder.PostLoad + 100)]
 public class ItemStatsLoader(ISptLogger<ItemStatsLoader> logger, TemplateTable templates, ItemTemplateData templateData) : IOnLoad
 {

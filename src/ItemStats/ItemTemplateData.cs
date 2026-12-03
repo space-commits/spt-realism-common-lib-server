@@ -5,7 +5,7 @@ namespace RealismCommonLib.Server.ItemStats;
 
 // Module fields (SpecKind.Module) of every templated item in the database, after selection, overrides and reskins.
 // Filled by ItemStatsLoader at PostLoad + 100; module server code reads it at PostLoad + 200 or later
-// (docs/Module-Load-Order.md) and declares ModDependencies on the common-lib server.
+// and declares ModDependencies on the common-lib server.
 [Injectable(InjectionType.Singleton)]
 public sealed class ItemTemplateData
 {
