@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>spt-realism-common-lib-server</AssemblyName>
+    <RootNamespace>RealismCommonLib.Server</RootNamespace>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <ModDeployDir>F:\SP EFT\SPT-41X\SPT_Runtime\user\mods\spt-realism-common-lib-server</ModDeployDir>
+  </PropertyGroup>
+
+  <!-- SPT server libraries, from the installed server (4.1.x). -->
+  <ItemGroup>
+    <Reference Include="SPTarkov.Common">
+      <HintPath>F:\SP EFT\SPT-41X\SPT_Runtime\SPTarkov.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SPTarkov.DI">
+      <HintPath>F:\SP EFT\SPT-41X\SPT_Runtime\SPTarkov.DI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SPTarkov.Server.Core">
+      <HintPath>F:\SP EFT\SPT-41X\SPT_Runtime\SPTarkov.Server.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SemanticVersioning">
+      <HintPath>F:\SP EFT\SPT-41X\SPT_Runtime\SemanticVersioning.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Shared item stat schema, also compiled into spt-realism-common-lib-prepatch. -->
+  <ItemGroup>
+    <Compile Include="..\spt-realism-common-lib-schema\src\**\*.cs" Link="Schema\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectTemplateFiles Include="templates\**\*.json" />
+    <InternalsVisibleTo Include="spt-realism-common-lib-server-tests" />
+  </ItemGroup>
+
+  <!-- Deploy: the dll, a mirrored copy of the project templates, and an empty user_templates folder that is
+       created once and never overwritten or cleaned. -->
+  <Target Name="PostBuildCopy" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetDir)$(TargetFileName)" DestinationFolder="$(ModDeployDir)" />
+    <RemoveDir Directories="$(ModDeployDir)\templates" />
+    <Copy SourceFiles="@(ProjectTemplateFiles)" DestinationFiles="@(ProjectTemplateFiles->'$(ModDeployDir)\templates\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <MakeDir Directories="$(ModDeployDir)\user_templates" Condition="!Exists('$(ModDeployDir)\user_templates')" />
+    <Copy SourceFiles="user_templates\README.md" DestinationFolder="$(ModDeployDir)\user_templates" Condition="!Exists('$(ModDeployDir)\user_templates\README.md')" />
+  </Target>
+
+</Project>
