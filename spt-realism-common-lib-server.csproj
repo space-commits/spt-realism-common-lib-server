@@ -11,25 +11,25 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <DebugType>none</DebugType>
-    <ModDeployDir>F:\SP EFT\SPT-41X\SPT_Runtime\user\mods\spt-realism-common-lib-server</ModDeployDir>
+    <ModDeployDir>$(SptServerDir)user\mods\spt-realism-common-lib-server</ModDeployDir>
   </PropertyGroup>
 
   <!-- SPT server libraries, from the installed server (4.1.x). -->
   <ItemGroup>
     <Reference Include="SPTarkov.Common">
-      <HintPath>F:\SP EFT\SPT-41X\SPT_Runtime\SPTarkov.Common.dll</HintPath>
+      <HintPath>$(SptServerDir)SPTarkov.Common.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="SPTarkov.DI">
-      <HintPath>F:\SP EFT\SPT-41X\SPT_Runtime\SPTarkov.DI.dll</HintPath>
+      <HintPath>$(SptServerDir)SPTarkov.DI.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="SPTarkov.Server.Core">
-      <HintPath>F:\SP EFT\SPT-41X\SPT_Runtime\SPTarkov.Server.Core.dll</HintPath>
+      <HintPath>$(SptServerDir)SPTarkov.Server.Core.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="SemanticVersioning">
-      <HintPath>F:\SP EFT\SPT-41X\SPT_Runtime\SemanticVersioning.dll</HintPath>
+      <HintPath>$(SptServerDir)SemanticVersioning.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
@@ -46,7 +46,7 @@
 
   <!-- Deploy: the dll, a mirrored copy of the project templates, and an empty user_templates folder that is
        created once and never overwritten or cleaned. -->
-  <Target Name="PostBuildCopy" AfterTargets="Build">
+  <Target Name="PostBuildCopy" AfterTargets="Build" Condition="'$(DeployToSpt)' == 'true'">
     <Copy SourceFiles="$(TargetDir)$(TargetFileName)" DestinationFolder="$(ModDeployDir)" />
     <RemoveDir Directories="$(ModDeployDir)\templates" />
     <Copy SourceFiles="@(ProjectTemplateFiles)" DestinationFiles="@(ProjectTemplateFiles->'$(ModDeployDir)\templates\%(RecursiveDir)%(Filename)%(Extension)')" />
