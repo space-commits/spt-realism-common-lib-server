@@ -1,37 +1,54 @@
-# User templates
+# Realism Common Lib Server
 
-Put your own Realism item templates (patches) in this folder. Any subfolders and file names work; only `.json` files are read. Updates to the mod never add, change or delete anything here.
+SPT 4.1 server mod for Realism's item stats. At startup it loads the item templates (the mod's own in `templates/`, then the user's in `user_templates/`) and writes their stats into each item's `_props`. The client reads them through the fields added by `spt-realism-common-lib-prepatch`.
 
-## Load order
+For adding your own templates, see [user_templates/README.md](user_templates/README.md).
 
-1. The mod's own templates (`../templates`) load first.
-2. Then this folder: depth-first, and within each folder files and subfolders in alphabetical order.
+## Building
 
-For each item, the **last** entry loaded wins.
+**Requirements:** the [.NET 10 SDK](https://dotnet.microsoft.com/download) and an SPT 4.1.x install.
 
-## Full entries and field overrides
+### Get the dependencies
 
-**Full entry** (the default). It replaces every earlier entry for the item. Fields it leaves out do **not** keep earlier values: vanilla stats stay at the game's value, and Realism stats go to their default.
+Clone these repos into the same parent folder as this one, keeping their folder names:
 
-**Field override.** Add `"$override": true` to change only the fields you list and keep everything else from the earlier entries, including the mod's own template:
+- [spt-realism-common-lib-schema](https://github.com/space-commits/spt-realism-common-lib-schema)
 
-```json
-{
-    "5447a9cd4bdc2dbd208b4567": {
-        "$type": "RealismMod.Gun, RealismMod",
-        "$override": true,
-        "ItemID": "5447a9cd4bdc2dbd208b4567",
-        "WeaponAllowADS": true
-    }
-}
+```
+<any folder>\
+  SptPath.user.props
+  spt-realism-common-lib-server\
+  spt-realism-common-lib-schema\
 ```
 
-Several overrides for the same item stack in load order. An override can't reset a field to its default; use a full entry for that.
+### Set `SptDir`
 
-## Reskins
+`SptDir` is the SPT install folder. The build reads the game, BepInEx and SPT assemblies from it.
 
-Set `"TemplateID": "<base item id>"` to give an item the stats of another item's template. Fields you set on the reskin itself win over the inherited ones. The base can be in any file, in any order.
+The easiest way is a `SptPath.user.props` file in the parent folder, next to the repos. It applies to every repo in that folder:
 
-## Checking what happened
+```xml
+<Project>
+  <PropertyGroup>
+    <SptDir>C:\Games\SPT</SptDir>
+  </PropertyGroup>
+</Project>
+```
 
-The server log has a one-line summary at startup, plus warnings for unknown keys, bad values, duplicate ids and missing reskin bases.
+Other ways, which take priority over the file:
+- an `SptDir` environment variable;
+- on the command line: `dotnet build -p:SptDir="C:\Games\SPT"`.
+
+You can also put `SptPath.user.props` in this repo's folder (it's gitignored). If your SPT server isn't in `SptDir\SPT_Runtime`, also set `SptServerDir` to the folder with `SPT.Server.exe`.
+
+### Copy builds into your SPT install (optional)
+
+By default a build only writes to this repo's `bin` folder. To have it copied into your SPT install too, add `<DeployToSpt>true</DeployToSpt>` to `SptPath.user.props`, or pass `-p:DeployToSpt=true`. Close the game and the SPT server first, or the copy fails on locked files.
+
+### Build
+
+```powershell
+dotnet build -c Release
+```
+
+With `DeployToSpt`, the build copies the DLL and `templates/` into `user\mods\spt-realism-common-lib-server` in your SPT server folder. It creates `user_templates/` there once and never overwrites it.
