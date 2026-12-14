@@ -403,3 +403,9 @@ FodyWeavers.xsd
 # User templates belong to the user: never committed or shipped (only the README is kept)
 user_templates/*
 !user_templates/README.md
+
+# No DLLs, ever: game, SPT and BepInEx assemblies can't be redistributed
+*.dll
+
+# Local SPT install path for the build
+SptPath.user.props
