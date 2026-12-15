@@ -6,7 +6,7 @@ namespace RealismCommonLib.Server;
 
 public sealed class ModMetadata : IModMetadata
 {
-    public string ModGuid { get; init; } = "com.fontaine.spt-realism-common-lib-server";
+    public string ModGuid { get; init; } = "com.fontaine.spt-realism-common-lib";
     public string Name { get; init; } = "spt-realism-common-lib-server";
     public string Author { get; init; } = "Fontaine";
     public List<string>? Contributors { get; init; }
