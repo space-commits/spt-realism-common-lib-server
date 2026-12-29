@@ -25,7 +25,7 @@ public static class SchemaRules
         return true;
     }
 
-    public static bool IsImplementedClassRule(string name) => name == ItemSchemas.Rules.VanillaStockKind;
+    public static bool IsImplementedClassRule(string name) => name is ItemSchemas.Rules.VanillaStockKind or ItemSchemas.Rules.IntegralStock;
 
     private static object? StockKindFromModType(JsonNode? node, string itemId, PipelineLog log)
     {

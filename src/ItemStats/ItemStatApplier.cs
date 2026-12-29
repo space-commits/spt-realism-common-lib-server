@@ -25,6 +25,9 @@ public sealed class ItemStatApplier
         .GroupBy(p => p.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? p.Name, StringComparer.Ordinal)
         .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 
+    private static readonly string StockKindWireName =
+        ItemSchemas.ClassRules.First(r => r.Name == ItemSchemas.Rules.VanillaStockKind).WireName;
+
     public int MissingItems { get; private set; }
 
     public List<AppliedItem> Apply(Dictionary<string, ResolvedItem> resolved, List<string> order, Dictionary<MongoId, TemplateItem> db, PipelineLog log)
@@ -110,11 +113,50 @@ public sealed class ItemStatApplier
                     log.Debug($"{id} ({item.Name}): no template, vanilla Stock class -> {rule.WireName} = VanillaStock.");
                 }
             }
-            log.Info($"{rule}: {count} item(s).");
+            else if (rule.Name == ItemSchemas.Rules.IntegralStock)
+            {
+                count = ApplyIntegralStock(rule, db, log);
+            }
+            log.Debug($"{rule}: {count} item(s).");
             total += count;
         }
         return total;
     }
+
+    private static int ApplyIntegralStock(ClassRuleSpec rule, Dictionary<MongoId, TemplateItem> db, PipelineLog log)
+    {
+        int count = 0;
+        foreach ((MongoId id, TemplateItem item) in db)
+        {
+            TemplateItemProperties? props = item.Properties;
+            if (props == null || string.IsNullOrEmpty(props.WeapClass)) continue;
+            // A template value always wins.
+            if (props.ExtensionData?.ContainsKey(rule.WireName) == true) continue;
+
+            // Only true goes on the wire; the client field already starts at false.
+            if (!IntegralStockRule.HasIntegralStock(id, item.Parent.ToString(), props.WeapClass, props.Width ?? 0, i => SlotItems(db, i), i => GivesShoulderContact(db, i))) continue;
+
+            (props.ExtensionData ??= new())[rule.WireName] = true;
+            count++;
+            log.Debug($"{id} ({item.Name}): no template value, no stock can be attached -> {rule.WireName} = true.");
+        }
+        return count;
+    }
+
+    private static IEnumerable<MongoId> SlotItems(Dictionary<MongoId, TemplateItem> db, MongoId id)
+    {
+        if (!db.TryGetValue(id, out TemplateItem? item) || item.Properties?.Slots == null) return [];
+        return item.Properties.Slots
+            .SelectMany(s => s.Properties?.Filters ?? [])
+            .SelectMany(f => f.Filter ?? []);
+    }
+
+    // Same test as the client: a shoulder stock kind whose HasShoulderContact is true.
+    private static bool GivesShoulderContact(Dictionary<MongoId, TemplateItem> db, MongoId id) =>
+        db.TryGetValue(id, out TemplateItem? item) &&
+        item.Properties is { HasShoulderContact: true, ExtensionData: not null } props &&
+        props.ExtensionData.TryGetValue(StockKindWireName, out object? kind) &&
+        kind is int value && ((StockKind)value).IsShoulderStock();
 
     private bool Write(TemplateItemProperties props, FieldSpec spec, object? value, PipelineLog log, string id)
     {

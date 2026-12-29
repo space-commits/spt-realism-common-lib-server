@@ -34,4 +34,4 @@ Set `"TemplateID": "<base item id>"` to give an item the stats of another item's
 
 ## Checking what happened
 
-The server log has a one-line summary at startup, plus warnings for unknown keys, bad values, duplicate ids and missing reskin bases.
+The server log has warnings for unknown keys, bad values, duplicate ids and missing reskin bases. For a summary and per-item details, set `logLevel` to `Debug` in the server's `sptLogger.json`.

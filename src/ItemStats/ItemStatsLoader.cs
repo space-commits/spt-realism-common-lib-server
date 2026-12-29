@@ -51,7 +51,7 @@ public class ItemStatsLoader(ISptLogger<ItemStatsLoader> logger, TemplateTable t
         string summary = $"{Prefix} item templates: {files} files, {entries.Count} entries ({entries.Count(e => e.Source == TemplateSource.User)} user, {overrides} overrides), " +
                          $"{selected.Count} items, {reskins} reskins, {applied.Count} applied, {fromClassRules} set by class rules, {withModuleData} with module data, {applier.MissingItems} not in the item database, " +
                          $"{log.Warnings} warnings, {log.Errors} errors ({timer.ElapsedMilliseconds} ms).";
-        log.Info(summary);
+        log.Debug(summary);
 
         foreach ((PipelineLevel level, string message) in log.Lines)
         {
@@ -60,7 +60,6 @@ public class ItemStatsLoader(ISptLogger<ItemStatsLoader> logger, TemplateTable t
             {
                 case PipelineLevel.Error: logger.Error(text); break;
                 case PipelineLevel.Warning: logger.Warning(text); break;
-                case PipelineLevel.Info: logger.Info(text); break;
                 default: logger.Debug(text); break;
             }
         }

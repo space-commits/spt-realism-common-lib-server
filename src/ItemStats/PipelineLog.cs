@@ -3,13 +3,12 @@ namespace RealismCommonLib.Server.ItemStats;
 public enum PipelineLevel
 {
     Debug,
-    Info,
     Warning,
     Error,
 }
 
-// Collects everything the pipeline reports. The loader forwards Info and above to the SPT console and writes the
-// full list (Debug included) to the debug log file, so the pure pipeline code needs no SPT types.
+// Collects everything the pipeline reports, so the pure pipeline code needs no SPT types. The loader forwards it to
+// the SPT logger. No Info level: SPT asks mods to log only warnings and errors by default.
 public sealed class PipelineLog
 {
     public List<(PipelineLevel Level, string Message)> Lines { get; } = [];
@@ -17,7 +16,6 @@ public sealed class PipelineLog
     public int Errors { get; private set; }
 
     public void Debug(string message) => Lines.Add((PipelineLevel.Debug, message));
-    public void Info(string message) => Lines.Add((PipelineLevel.Info, message));
 
     public void Warn(string message)
     {
