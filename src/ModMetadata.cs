@@ -10,8 +10,8 @@ public sealed class ModMetadata : IModMetadata
     public string Name { get; init; } = "spt-realism-common-lib-server";
     public string Author { get; init; } = "Fontaine";
     public List<string>? Contributors { get; init; }
-    public Version Version { get; init; } = new("1.0.1");
-    public Range SptVersion { get; init; } = new("~4.1.0");
+    public Version Version { get; init; } = new("1.1.0");
+    public Range SptVersion { get; init; } = new("~4.1.7");
     // SPT's server-side enum prepatch definitions (user/patchers/{ModGuid}), unrelated to our BepInEx prepatcher.
     public bool HasPrepatcher { get; init; } = false;
     public List<string>? Incompatibilities { get; init; }
